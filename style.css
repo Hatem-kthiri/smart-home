@@ -1,0 +1,151 @@
+body {
+    background-color: #ecf0f1; /* Gris clair */
+    font-family: 'Arial', sans-serif;
+}
+
+.main-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.content-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+    max-width: 1400px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+/* --- Plan de Maison SVG --- */
+.house-plan-container {
+    width: 100%;
+    max-width: 800px;
+    height: 560px; /* Taille fixe pour le SVG */
+    padding: 10px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+}
+
+#housePlanSvg {
+    width: 100%;
+    height: 100%;
+}
+
+.room {
+    fill: #e8e8e8;
+    stroke: #dcdcdc;
+    stroke-width: 2;
+    transition: fill 0.5s ease;
+}
+
+.room-label {
+    font-family: 'Georgia', serif;
+    font-size: 30px;
+    fill: #999;
+    text-anchor: middle;
+}
+
+/* Simulation d'une lumière allumée dans la pièce */
+#salon.is-lit {
+    fill: #fffbe6; /* Jaune très clair */
+}
+
+/* Contrôles Visuels */
+.control-point {
+    cursor: default;
+    pointer-events: none; /* Le plan est passif, le téléphone est actif */
+}
+
+/* Styles visuels (comme dans la réponse précédente) */
+.light-control .light-base { fill: #ccc; transition: fill 0.3s; }
+.door-control #doorLeftVisual, .door-control #doorRightVisual { 
+    transition: transform 0.8s ease-in-out;
+}
+.door-control.door-open #doorLeftVisual { transform: rotateY(-100deg); }
+.door-control.door-open #doorRightVisual { transform: rotateY(100deg); }
+
+/* Lumière ON */
+.light-control.is-on .light-base { fill: #f39c12; }
+.light-control.is-on .light-icon { fill: #333; }
+
+
+/* --- Téléphone SVG --- */
+.remote-container {
+    width: 100%;
+    max-width: 300px;
+    height: 600px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+}
+
+#remotePhone {
+    width: 100%;
+    height: 100%;
+}
+
+.phone-title {
+    font-size: 20px;
+    font-weight: bold;
+    fill: #333;
+    text-anchor: middle;
+}
+
+.phone-control {
+    cursor: pointer;
+}
+
+.control-btn {
+    fill: #ecf0f1;
+    stroke: #bdc3c7;
+    stroke-width: 2;
+    transition: fill 0.2s;
+}
+
+.control-label {
+    font-size: 16px;
+    font-weight: bold;
+    fill: #2c3e50;
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.control-status {
+    font-size: 14px;
+    font-weight: bold;
+    fill: #e74c3c; /* Rouge par défaut (OFF, Fermé, Désarmé) */
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+/* États Actifs */
+.light-btn.is-on { fill: #2ecc71; }
+.door-btn.is-open { fill: #3498db; }
+.alarm-btn.is-armed { fill: #e74c3c; } /* Rouge pour ARMÉ */
+
+/* Textes Statut (changés en JS) */
+.phone-control.is-on .control-status,
+.phone-control.is-open .control-status,
+.phone-control.is-armed .control-status {
+    fill: #2ecc71;
+}
+.phone-control.is-armed .control-status {
+    fill: #e74c3c; /* Reste rouge si ALARMÉ */
+}
+
+/* Boutons Action (Température) */
+.phone-action-btn rect {
+    fill: #95a5a6;
+    transition: fill 0.2s;
+}
+.phone-action-btn:hover rect {
+    fill: #7f8c8d;
+}
+.action-icon {
+    font-size: 30px;
+    fill: #fff;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}

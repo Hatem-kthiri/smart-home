@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Control (Pastel)</title>
+    <!-- Chargement de Tailwind CSS pour un style rapide et responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement de Font Awesome pour les icônes restantes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Configuration des couleurs Pastel */
+        :root {
+            --color-bg-light: #f7f3f9; /* Presque blanc, très léger mauve */
+            --color-card-bg: #ffffff;
+            --color-text-dark: #374151; /* Gris foncé doux */
+            --color-primary: #a3b18a; /* Vert sauge doux (Principal) */
+            --color-secondary: #dad7cd; /* Gris/beige très clair (Accent) */
+            --color-shadow: rgba(0, 0, 0, 0.08); /* Ombre subtile */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg-light);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 420px;
+            width: 100%;
+            background-color: var(--color-card-bg);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px var(--color-shadow), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .header {
+            /* Utilisation d'un dégradé pastel doux */
+            background: linear-gradient(to right, #a3b18a, #84a59d); 
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        .header .user-info {
+            font-size: 0.9rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .dashboard-content {
+            padding: 1.5rem;
+        }
+
+        /* Grille des pièces */
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .room-card {
+            background-color: var(--color-secondary); /* Fond plus clair pour les cartes de pièce */
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            position: relative;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        .room-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .room-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--color-text-dark);
+            margin-top: 0.5rem;
+        }
+        .room-status {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--color-primary);
+            margin-top: 0.25rem;
+        }
+
+        /* Icônes générales (Font Awesome ou SVG) */
+        .room-card .icon, .room-card svg {
+            font-size: 2.5rem;
+            color: #b2b2b2; /* Gris neutre pastel */
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+        /* Lumière spécifique */
+        #light-icon.on { color: #fcc96a; } /* Jaune pastel pour la lumière allumée */
+        /* Radio spécifique */
+        #radio-icon.on .radio-fill { fill: #86c4e0; } /* Bleu pastel pour la radio allumée */
+        /* Ventilateur spécifique */
+        #fan-icon.on .fan-fill { fill: #f2a6a8; } /* Rose pastel pour le ventilateur allumé */
+
+        /* Indicateurs de statut dans les cartes de pièce */
+        .status-badge {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 0.75rem;
+            text-transform: uppercase;
+        }
+        /* Nouveaux badges pastel */
+        .badge-on { background-color: #d8f3dc; color: #40916c; } /* Vert clair */
+        .badge-off { background-color: #fcebeb; color: #cc4e4e; } /* Rouge clair */
+        .badge-open { background-color: #e0f2fe; color: #388afc; } /* Bleu clair */
+        .badge-closed { background-color: #f3e8ff; color: #8b5cf6; } /* Violet clair */
+        .badge-armed { background-color: #fca5a5; color: #dc2626; } /* Rouge foncé */
+        .badge-disarmed { background-color: #93c5fd; color: #2563eb; } /* Bleu foncé */
+
+
+        /* Section de Contrôle */
+        .control-section h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--color-text-dark);
+            margin-bottom: 1rem;
+        }
+
+        .control-group {
+            background-color: var(--color-secondary);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .control-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .control-label span {
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            background-color: #c0c0c0; /* Gris pastel par défaut */
+        }
+        .action-button:hover {
+            transform: translateY(-1px);
+        }
+        .action-button:active {
+            transform: translateY(0);
+        }
+
+        /* Couleurs des boutons d'action (Pastel) */
+        .btn-light-on { background-color: #fcc96a; } /* Jaune Amber Pastel */
+        .btn-light-off { background-color: #b0c4de; } /* Bleu-Gris Doux */
+        
+        .btn-door-open { background-color: #8fbc8f; } /* Vert Mer Pastel */
+        .btn-door-closed { background-color: #cd853f; } /* Brun Clair Pastel */
+
+        .btn-radio-on { background-color: #86c4e0; } /* Bleu Ciel Pastel */
+        .btn-radio-off { background-color: #b0c4de; } /* Bleu-Gris Doux */
+
+        .btn-fan-on { background-color: #f2a6a8; } /* Rose Corail Pastel */
+        .btn-fan-off { background-color: #b0c4de; } /* Bleu-Gris Doux */
+
+        .btn-alarm-armed { background-color: #e9967a; } /* Saumon Pastel */
+        .btn-alarm-disarmed { background-color: #8fbc8f; } /* Vert Mer Pastel */
+
+        /* Thermostat */
+        .thermostat-control {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        .thermostat-control button {
+            background-color: var(--color-primary);
+            color: white;
+            border-radius: 9999px;
+            width: 48px;
+            height: 48px;
+            font-size: 1.5rem;
+            transition: background-color 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .thermostat-control button:hover {
+            background-color: #84a59d; /* Couleur plus foncée */
+            transform: translateY(-1px);
+        }
+        .thermostat-display {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: var(--color-text-dark);
+            margin: 0 1rem;
+        }
+        .thermostat-unit {
+            font-size: 1.5rem;
+            color: #6b7280;
+            vertical-align: super;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- En-tête de l'application -->
+        <div class="header">
+            <h1>Smart Home Dashboard</h1>
+            <p class="user-info">EMNA NASSER - RIOT3</p>
+        </div>
+
+        <div class="dashboard-content">
+            <!-- Section des Pièces -->
+            <div class="room-grid">
+                
+                <!-- SALON (Lumière + Thermostat) -->
+                <div id="salon-card" class="room-card">
+                    <span class="status-badge badge-off" id="salon-light-badge">OFF</span>
+                    <i id="light-icon" class="icon fas fa-lightbulb"></i>
+                    <h3>SALON</h3>
+                    <div class="flex items-center mt-2">
+                        <i class="fas fa-temperature-three-quarters text-lg text-red-400 mr-1"></i>
+                        <span id="salon-temp-display" class="room-status">21.5°C</span>
+                    </div>
+                </div>
+
+                <!-- CUISINE (Radio) -->
+                <div id="cuisine-card" class="room-card">
+                    <span class="status-badge badge-off" id="cuisine-radio-badge">OFF</span>
+                    <!-- Icône Radio SVG -->
+                    <svg id="radio-icon" class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 8C4 6.34315 5.34315 5 7 5H17C18.6569 5 20 6.34315 20 8V16C20 17.6569 18.6569 19 17 19H7C5.34315 19 4 17.6569 4 16V8Z" class="radio-fill" fill="#b2b2b2" stroke="#b2b2b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="9" cy="14" r="2" fill="white"/>
+                        <path d="M13 14H17" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M7 8H17" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <h3>CUISINE</h3>
+                    <span id="cuisine-radio-status" class="room-status text-gray-600">OFF</span>
+                </div>
+
+                <!-- CHAMBRE (Ventilateur) -->
+                <div id="chambre-card" class="room-card">
+                    <span class="status-badge badge-off" id="chambre-fan-badge">OFF</span>
+                    <!-- Icône Ventilateur SVG -->
+                    <svg id="fan-icon" class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2ZM12 4C16.4183 4 20 7.58172 20 12C20 16.4183 16.4183 20 12 20C7.58172 20 4 16.4183 4 12C4 7.58172 7.58172 4 12 4Z" fill="#b2b2b2" class="fan-fill"/>
+                        <!-- Pales de base -->
+                        <path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="#b2b2b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Pales diagonales -->
+                        <path d="M4.5 4.5L7.33333 7.33333M16.6667 16.6667L19.5 19.5M4.5 19.5L7.33333 16.6667M16.6667 7.33333L19.5 4.5" stroke="#b2b2b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <h3>CHAMBRE</h3>
+                    <span id="chambre-fan-status" class="room-status text-gray-600">OFF</span>
+                </div>
+
+                <!-- ENTRÉE (Porte + Alarme) -->
+                <div id="entree-card" class="room-card">
+                    <span class="status-badge badge-closed" id="entree-door-badge">CLOSED</span>
+                    <i class="icon fas fa-door-closed"></i>
+                    <h3>ENTRÉE</h3>
+                    <span id="entree-alarm-status" class="room-status text-sm mt-1 text-gray-600 font-normal">ALARME DÉSARMÉE</span>
+                </div>
+            </div>
+
+            <!-- Section de Contrôle -->
+            <div class="control-section">
+                <h2 class="mb-4">Contrôles Rapides</h2>
+
+                <!-- Contrôle Lumière -->
+                <div class="control-group">
+                    <label class="control-label">Salon Lumière <span id="light-current-status">OFF</span></label>
+                    <button 
+                        id="light-button" 
+                        class="action-button btn-light-off" 
+                        data-status="OFF" 
+                        onclick="toggleDevice('light', 'ON', 'OFF', 'light-button')"
+                    >
+                        Allumer / Éteindre
+                    </button>
+                </div>
+
+                <!-- Contrôle Radio -->
+                <div class="control-group">
+                    <label class="control-label">Cuisine Radio <span id="radio-current-status">OFF</span></label>
+                    <button 
+                        id="radio-button" 
+                        class="action-button btn-radio-off" 
+                        data-status="OFF" 
+                        onclick="toggleDevice('radio', 'ON', 'OFF', 'radio-button')"
+                    >
+                        Allumer / Éteindre
+                    </button>
+                </div>
+
+                <!-- Contrôle Ventilateur -->
+                <div class="control-group">
+                    <label class="control-label">Chambre Ventilateur <span id="fan-current-status">OFF</span></label>
+                    <button 
+                        id="fan-button" 
+                        class="action-button btn-fan-off" 
+                        data-status="OFF" 
+                        onclick="toggleDevice('fan', 'ON', 'OFF', 'fan-button')"
+                    >
+                        Allumer / Éteindre
+                    </button>
+                </div>
+
+                <!-- Contrôle Porte -->
+                <div class="control-group">
+                    <label class="control-label">Porte <span id="door-current-status">CLOSED</span></label>
+                    <button 
+                        id="door-button" 
+                        class="action-button btn-door-closed" 
+                        data-status="CLOSED" 
+                        onclick="toggleDevice('door', 'OPEN', 'CLOSED', 'door-button')"
+                    >
+                        Ouvrir / Fermer
+                    </button>
+                </div>
+
+                <!-- Contrôle Alarme -->
+                <div class="control-group">
+                    <label class="control-label">Alarme <span id="alarm-current-status">DISARMED</span></label>
+                    <button 
+                        id="alarm-button" 
+                        class="action-button btn-alarm-disarmed" 
+                        data-status="DISARMED" 
+                        onclick="toggleDevice('alarm', 'ARMED', 'DISARMED', 'alarm-button')"
+                    >
+                        Armer / Désarmer
+                    </button>
+                </div>
+
+                <!-- Contrôle Thermostat -->
+                <div class="control-group">
+                    <label class="control-label">Thermostat Consigne</label>
+                    <div class="thermostat-control">
+                        <button id="temp-down-button" onclick="adjustTemperature(-0.5)">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <span id="thermostat-target" class="thermostat-display">
+                            21.5<span class="thermostat-unit">°C</span>
+                        </span>
+                        <button id="temp-up-button" onclick="adjustTemperature(0.5)">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Script JavaScript mis à jour pour la Radio et le Ventilateur -->
+    <script>
+        // NOTE: Le code JavaScript complet est inclus ici pour respecter la règle du fichier unique.
+        
+        // --- CONFIGURATION ---
+        const BACKEND_URL = 'http://localhost:3000/devices'; // Assurez-vous que ce port correspond à NestJS
+        
+        // --- FONCTIONS DE MISE À JOUR DE L'INTERFACE (UI) ---
+
+        /**
+         * Met à jour l'affichage d'un appareil binaire
+         * @param {string} deviceName - 'light', 'door', 'alarm', 'radio', ou 'fan'
+         * @param {string} status - Le statut à définir
+         */
+        function updateDeviceUI(deviceName, status) {
+            const button = document.getElementById(`${deviceName}-button`);
+            const currentStatusSpan = document.getElementById(`${deviceName}-current-status`);
+            
+            if (!button || !currentStatusSpan) {
+                // Pour radio et fan, on pourrait ne pas avoir de currentStatusSpan
+                // dans les versions initiales, mais ils sont maintenant présents
+            }
+
+            if (currentStatusSpan) {
+                // Mise à jour du texte du statut dans le panneau de contrôle
+                currentStatusSpan.textContent = status;
+            }
+
+            if (button) {
+                button.setAttribute('data-status', status);
+            }
+
+            // Mise à jour des styles et des indicateurs spécifiques
+            const statusLowerCase = status.toLowerCase();
+
+            switch(deviceName) {
+                case 'light': {
+                    if (button) button.className = `action-button ${statusLowerCase === 'on' ? 'btn-light-on' : 'btn-light-off'}`;
+                    const lightIcon = document.getElementById('light-icon');
+                    const lightStatusBadge = document.getElementById('salon-light-badge');
+
+                    if (lightIcon) lightIcon.classList.toggle('on', status === 'ON');
+                    if (lightStatusBadge) {
+                        lightStatusBadge.textContent = status;
+                        lightStatusBadge.className = `status-badge ${statusLowerCase === 'on' ? 'badge-on' : 'badge-off'}`;
+                    }
+                    break;
+                }
+                case 'door': {
+                    if (button) button.className = `action-button ${statusLowerCase === 'open' ? 'btn-door-open' : 'btn-door-closed'}`;
+                    const doorStatusBadge = document.getElementById('entree-door-badge');
+                    
+                    if (doorStatusBadge) {
+                        doorStatusBadge.textContent = status;
+                        doorStatusBadge.className = `status-badge ${statusLowerCase === 'open' ? 'badge-open' : 'badge-closed'}`;
+                    }
+                    break;
+                }
+                case 'alarm': {
+                    if (button) button.className = `action-button ${statusLowerCase === 'armed' ? 'btn-alarm-armed' : 'btn-alarm-disarmed'}`;
+                    const alarmStatusSpan = document.getElementById('entree-alarm-status');
+                    if (alarmStatusSpan) {
+                        alarmStatusSpan.textContent = `ALARME ${status}`;
+                    }
+                    break;
+                }
+                case 'radio': {
+                    if (button) button.className = `action-button ${statusLowerCase === 'on' ? 'btn-radio-on' : 'btn-radio-off'}`;
+                    const radioIcon = document.getElementById('radio-icon');
+                    const radioStatusBadge = document.getElementById('cuisine-radio-badge');
+                    const radioRoomStatus = document.getElementById('cuisine-radio-status');
+
+                    if (radioIcon) radioIcon.classList.toggle('on', status === 'ON');
+                    if (radioStatusBadge) {
+                        radioStatusBadge.textContent = status;
+                        radioStatusBadge.className = `status-badge ${statusLowerCase === 'on' ? 'badge-on' : 'badge-off'}`;
+                    }
+                    if (radioRoomStatus) radioRoomStatus.textContent = status;
+                    break;
+                }
+                case 'fan': {
+                    if (button) button.className = `action-button ${statusLowerCase === 'on' ? 'btn-fan-on' : 'btn-fan-off'}`;
+                    const fanIcon = document.getElementById('fan-icon');
+                    const fanStatusBadge = document.getElementById('chambre-fan-badge');
+                    const fanRoomStatus = document.getElementById('chambre-fan-status');
+
+                    if (fanIcon) fanIcon.classList.toggle('on', status === 'ON');
+                    if (fanStatusBadge) {
+                        fanStatusBadge.textContent = status;
+                        fanStatusBadge.className = `status-badge ${statusLowerCase === 'on' ? 'badge-on' : 'badge-off'}`;
+                    }
+                    if (fanRoomStatus) fanRoomStatus.textContent = status;
+                    break;
+                }
+            }
+        }
+
+        /**
+         * Met à jour l'affichage du thermostat
+         * @param {number} temperature - La nouvelle température
+         */
+        function updateThermostatUI(temperature) {
+            const tempDisplay = document.getElementById('salon-temp-display');
+            const targetDisplay = document.getElementById('thermostat-target');
+
+            if (tempDisplay) tempDisplay.textContent = `${temperature.toFixed(1)}°C`;
+            if (targetDisplay) targetDisplay.innerHTML = `${temperature.toFixed(1)}<span class="thermostat-unit">°C</span>`;
+        }
+
+
+        // --- FONCTIONS DE COMMUNICATION AVEC LE BACKEND (Simulation / Logique inchangée) ---
+
+        /**
+         * Envoie une requête POST au backend pour changer le statut d'un appareil binaire.
+         * @param {string} deviceName - 'light', 'door', 'alarm', 'radio', ou 'fan'
+         * @param {string} newStatus - Le statut à définir
+         * @returns {Promise<string>} Le statut mis à jour (e.g. 'ON', 'CLOSED')
+         */
+        async function sendStatusRequest(deviceName, newStatus) {
+            try {
+                const response = await fetch(`${BACKEND_URL}/${deviceName}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                return data.status; // Devrait retourner le nouveau statut
+                
+            } catch (error) {
+                console.error(`Error toggling ${deviceName}:`, error);
+                // Remplacement de alert() par une simulation de message box ou console.error
+                // Dans cet environnement de démo, nous conservons la logique d'erreur, mais évitons alert()
+                console.error(`Erreur de communication avec le serveur (HTTP error!): ${error.message}`);
+                return null;
+            }
+        }
+
+        /**
+         * Fonction de bascule (toggle) appelée par les boutons.
+         * Détermine le prochain statut et l'envoie au backend.
+         */
+        async function toggleDevice(deviceName, statusIfOff, statusIfOn, buttonId) {
+            const button = document.getElementById(buttonId);
+            const currentStatus = button.getAttribute('data-status');
+
+            // Détermine le prochain statut à envoyer
+            let nextStatus;
+            if (currentStatus === statusIfOn) {
+                nextStatus = statusIfOff;
+            } else {
+                nextStatus = statusIfOn;
+            }
+
+            const finalStatus = await sendStatusRequest(deviceName, nextStatus);
+
+            if (finalStatus !== null) {
+                // Met à jour l'UI avec le statut retourné par le backend
+                updateDeviceUI(deviceName, finalStatus);
+            }
+        }
+
+        /**
+         * Envoie une requête POST au backend pour changer la température du thermostat.
+         * @param {number} newTemperature - La nouvelle température cible.
+         * @returns {Promise<number>} La température mise à jour.
+         */
+        async function sendTemperatureRequest(newTemperature) {
+            try {
+                const response = await fetch(`${BACKEND_URL}/thermostat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ temperature: newTemperature }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                return data.status; // Devrait retourner la nouvelle température
+                
+            } catch (error) {
+                console.error('Error setting thermostat:', error);
+                console.error(`Erreur de communication avec le serveur (HTTP error!): ${error.message}`);
+                return null;
+            }
+        }
+
+        /**
+         * Fonction de contrôle de la température.
+         * @param {number} delta - La quantité à ajouter ou soustraire (e.g., 0.5 ou -0.5)
+         */
+        async function adjustTemperature(delta) {
+            const targetDisplay = document.getElementById('thermostat-target');
+            if (!targetDisplay) return;
+
+            // Récupère la température actuelle affichée
+            let currentTempText = targetDisplay.textContent.replace('°C', '');
+            let currentTemp = parseFloat(currentTempText);
+
+            // Calcule la nouvelle température et l'arrondit à une décimale
+            let newTemp = currentTemp + delta;
+            newTemp = parseFloat(newTemp.toFixed(1));
+
+            // Limite les températures entre 15°C et 30°C (pour une utilisation réaliste)
+            if (newTemp < 15.0) newTemp = 15.0;
+            if (newTemp > 30.0) newTemp = 30.0;
+            
+            const finalTemperature = await sendTemperatureRequest(newTemp);
+            
+            if (finalTemperature !== null) {
+                // Met à jour l'UI avec la valeur retournée par le backend
+                updateThermostatUI(finalTemperature);
+            }
+        }
+
+
+        /**
+         * Récupère l'état initial de tous les appareils au chargement de la page.
+         */
+        async function fetchAllStatuses() {
+            try {
+                const response = await fetch(`${BACKEND_URL}/status`);
+                if (!response.ok) {
+                     // Si l'erreur 500 se produit, c'est que le backend n'est pas prêt.
+                     throw new Error(`HTTP error! status: ${response.status}. Vérifiez le Terminal 1 (Backend).`);
+                }
+                const statuses = await response.json();
+
+                // Met à jour tous les appareils binaires
+                updateDeviceUI('light', statuses.light);
+                updateDeviceUI('door', statuses.door);
+                updateDeviceUI('alarm', statuses.alarm);
+                // Nouveaux appareils
+                updateDeviceUI('radio', statuses.radio || 'OFF'); // Valeur par défaut si non fournie
+                updateDeviceUI('fan', statuses.fan || 'OFF'); // Valeur par défaut si non fournie
+
+                // Met à jour le thermostat
+                updateThermostatUI(statuses.thermostat);
+
+            } catch (error) {
+                console.error("Error fetching initial status:", error);
+                // Utilisation de console.error au lieu de alert()
+                console.error(`Erreur de connexion au serveur (HTTP error! status: 500). Vérifiez le Terminal 1 (Backend).`);
+                
+                // Initialisation des nouveaux appareils à OFF si le backend est injoignable
+                updateDeviceUI('radio', 'OFF');
+                updateDeviceUI('fan', 'OFF');
+            }
+        }
+
+        // --- INITIALISATION ---
+        window.onload = fetchAllStatuses;
+
+    </script>
+</body>
+</html>
